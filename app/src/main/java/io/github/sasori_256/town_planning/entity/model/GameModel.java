@@ -32,7 +32,6 @@ import io.github.sasori_256.town_planning.entity.resident.ResidentState;
 import io.github.sasori_256.town_planning.entity.resident.ResidentType;
 import io.github.sasori_256.town_planning.map.model.BuildingPreview;
 import io.github.sasori_256.town_planning.map.model.GameMap;
-import io.github.sasori_256.town_planning.map.model.TerrainType;
 
 /**
  * ゲームの環境情報を管理するモデルクラス。
@@ -102,6 +101,28 @@ public class GameModel implements GameContext, SimulationStep {
 
     GameConfig.preload();
     GenerateTownHall(seed); // マップ中央付近に町の中心を生成
+  }
+
+  /**
+   * 町の中心を配置できるマップが得られるまでシードを変えて再生成し、モデルを作成する。
+   *
+   * @param mapWidth  マップの横幅
+   * @param mapHeight マップの縦幅
+   * @param seed      開始シード値
+   * @return 生成されたゲームモデル
+   */
+  public static GameModel create(int mapWidth, int mapHeight, long seed) {
+    final int MAX_REGENERATE_COUNT = 10;
+    IllegalStateException lastError = null;
+    for (int i = 0; i < MAX_REGENERATE_COUNT; i++) {
+      try {
+        return new GameModel(mapWidth, mapHeight, seed + i);
+      } catch (IllegalStateException e) {
+        lastError = e;
+        System.out.println("Warning: マップを再生成します。 " + e.getMessage());
+      }
+    }
+    throw lastError;
   }
 
   /**
@@ -541,7 +562,7 @@ public class GameModel implements GameContext, SimulationStep {
       offsetY = (int) Math.round(rand.nextGaussian() * height / 10);
       townHallX = centerX + offsetX;
       townHallY = centerY + offsetY;
-      if (gameMap.getCell(new Point2D.Double(townHallX, townHallY)).getTerrain() != TerrainType.WATER) {
+      if (gameMap.canPlaceBuilding(new Point2D.Double(townHallX, townHallY), BuildingType.BLUE_ROOFED_HOUSE)) {
         foundProperPos = true;
         break;
       }
@@ -551,7 +572,7 @@ public class GameModel implements GameContext, SimulationStep {
     // 10回試行しても陸地が見つからない場合はマップを全探索し、最初に見つけた陸地に配置する
     for (int y = 0; y < height && !foundProperPos; y++) {
       for (int x = 0; x < width && !foundProperPos; x++) {
-        if (gameMap.getCell(new Point2D.Double(x, y)).getTerrain() != TerrainType.WATER) {
+        if (gameMap.canPlaceBuilding(new Point2D.Double(x, y), BuildingType.BLUE_ROOFED_HOUSE)) {
           townHallX = x;
           townHallY = y;
           foundProperPos = true;
@@ -561,10 +582,7 @@ public class GameModel implements GameContext, SimulationStep {
       }
     }
     if (!foundProperPos) {
-      // 陸地が一つもないマップの場合は強制的に中央に配置
-      System.out.println("Warning: マップに陸地が存在しません。町の中心をマップ中央に強制配置します。");
-      townHallX = centerX;
-      townHallY = centerY;
+      throw new IllegalStateException("町の中心を配置できる場所がありません。seed=" + seed);
     }
 
     Point2D.Double townHallPos = new Point2D.Double(townHallX, townHallY);
@@ -574,7 +592,7 @@ public class GameModel implements GameContext, SimulationStep {
       townHall.setCurrentPopulation(population);
       spawnEntity(townHall);
       for (int i = 0; i < population; i++) {
-        spawnEntity(new Resident(new Point2D.Double(townHallPos.y, townHallPos.x), ResidentType.CITIZEN,
+        spawnEntity(new Resident(new Point2D.Double(townHallPos.x, townHallPos.y), ResidentType.CITIZEN,
             ResidentState.AT_HOME, townHallPos));
       }
     }

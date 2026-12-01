@@ -36,6 +36,8 @@ public class GameMapController implements MouseListener, MouseMotionListener, Ke
   private Function<Point2D.Double, ? extends BaseGameEntity> selectedEntityGenerator;
   private Point previousMiddleMousePos;
   private boolean isContinue = false;
+  private static final double WHEEL_ZOOM_THRESHOLD = 1.0;
+  private double wheelAccumulator = 0;
 
   /**
    * マップコントローラを生成する。
@@ -172,11 +174,19 @@ public class GameMapController implements MouseListener, MouseMotionListener, Ke
    */
   @Override
   public void mouseWheelMoved(MouseWheelEvent e) {
-    int notches = e.getWheelRotation();
-    if (notches < 0) {
+    // トラックパッドは小刻みなイベントを連続で送るため、回転量を累積して閾値ごとに1段階ズームする
+    double rotation = e.getPreciseWheelRotation();
+    if (rotation * wheelAccumulator < 0) {
+      wheelAccumulator = 0;
+    }
+    wheelAccumulator += rotation;
+    while (wheelAccumulator <= -WHEEL_ZOOM_THRESHOLD) {
       camera.zoomIn();
-    } else {
+      wheelAccumulator += WHEEL_ZOOM_THRESHOLD;
+    }
+    while (wheelAccumulator >= WHEEL_ZOOM_THRESHOLD) {
       camera.zoomOut();
+      wheelAccumulator -= WHEEL_ZOOM_THRESHOLD;
     }
   }
 

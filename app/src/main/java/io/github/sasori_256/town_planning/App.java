@@ -21,14 +21,13 @@ public class App {
     final int HEIGHT = 640;
     final int MAP_WIDTH = 100;
     final int MAP_HEIGHT = 100;
-    final long SEED = new java.util.Random().nextLong();
 
     new FontManager();
     ImageManager imageManager = new ImageManager();
     SwingUtilities.invokeLater(() -> {
       GameWindow gameWindow = new GameWindow(WIDTH, HEIGHT);
       GameFlowController controller = new GameFlowController(
-          gameWindow, imageManager, WIDTH, HEIGHT, MAP_WIDTH, MAP_HEIGHT, SEED);
+          gameWindow, imageManager, WIDTH, HEIGHT, MAP_WIDTH, MAP_HEIGHT);
       controller.initialize();
     });
   }

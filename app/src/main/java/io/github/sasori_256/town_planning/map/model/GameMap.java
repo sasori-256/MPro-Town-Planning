@@ -108,7 +108,7 @@ public class GameMap implements MapContext {
    */
   private void StylizeCellEdge(int x, int y) {
     String target = cells[y][x].getTerrain().getKind(); // 境界処理対象の地形種別
-    String collider = ""; // どの方向への境界かを定義するための文字列
+    String collider = TerrainType.GRASS.getKind(); // どの方向への境界かを定義するための文字列
     if (!target.equals(TerrainType.WATER.getKind())) { // 境界処理は水セルにのみ行う
       return;
     }

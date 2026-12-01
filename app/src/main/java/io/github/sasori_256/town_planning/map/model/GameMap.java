@@ -240,7 +240,7 @@ public class GameMap implements MapContext {
     if (Yp && N && E)
       return "YpNE";
     if (Ym && W && S)
-      return "YmWS";
+      return "YmSW";
     // 1辺のみが境界で、その隣接する対角のうち片方のみが境界の場合
     if (Xp && N && !W)
       return "XpN";

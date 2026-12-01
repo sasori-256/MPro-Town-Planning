@@ -236,7 +236,7 @@ public class GameMap implements MapContext {
     if (Xp && N && W)
       return "XpNW";
     if (Xm && S && E)
-      return "XmES";
+      return "XmSW";
     if (Yp && N && E)
       return "YpNE";
     if (Ym && W && S)

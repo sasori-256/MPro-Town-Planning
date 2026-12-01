@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalLong;
 import java.util.Properties;
 
 import io.github.sasori_256.town_planning.common.event.EventBus;
@@ -18,6 +19,28 @@ public final class GameConfig {
   private static boolean errorsReported;
 
   private GameConfig() {
+  }
+
+  /**
+   * マップ生成シードの指定を取得する。システムプロパティ map.seed、game.properties の map.seed の順で参照する。
+   *
+   * @return 指定されたシード。未指定または不正な場合は空
+   */
+  public static OptionalLong getMapSeed() {
+    String key = "map.seed";
+    String raw = System.getProperty(key);
+    if (raw == null || raw.isBlank()) {
+      raw = PROPERTIES.getProperty(key);
+    }
+    if (raw == null || raw.isBlank()) {
+      return OptionalLong.empty();
+    }
+    try {
+      return OptionalLong.of(Long.parseLong(raw.trim()));
+    } catch (NumberFormatException e) {
+      recordError("CONFIG_PARSE_FAILED", "Invalid long for " + key + ": " + raw);
+      return OptionalLong.empty();
+    }
   }
 
   public static double getGameLoopTimeStepSeconds() {

@@ -3,6 +3,7 @@ package io.github.sasori_256.town_planning.common.ui.main;
 import java.awt.Dimension;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
+import java.util.Random;
 import java.util.concurrent.atomic.AtomicBoolean;
 import javax.swing.Timer;
 
@@ -29,8 +30,8 @@ public class GameFlowController implements GameFlowNavigator {
   private final int windowHeight;
   private final int mapWidth;
   private final int mapHeight;
-  private final long seed;
 
+  private Long lastSeed;
   private TitlePanel titlePanel;
   private EndPanel endPanel;
   private GameSession currentSession;
@@ -49,7 +50,6 @@ public class GameFlowController implements GameFlowNavigator {
    * @param windowHeight ウィンドウ高さ
    * @param mapWidth     マップ幅
    * @param mapHeight    マップ高さ
-   * @param seed         マップ生成シード
    */
   public GameFlowController(
       GameWindow window,
@@ -57,15 +57,13 @@ public class GameFlowController implements GameFlowNavigator {
       int windowWidth,
       int windowHeight,
       int mapWidth,
-      int mapHeight,
-      long seed) {
+      int mapHeight) {
     this.window = window;
     this.imageManager = imageManager;
     this.windowWidth = windowWidth;
     this.windowHeight = windowHeight;
     this.mapWidth = mapWidth;
     this.mapHeight = mapHeight;
-    this.seed = seed;
 
     this.window.addComponentListener(new ComponentAdapter() {
       @Override
@@ -89,17 +87,38 @@ public class GameFlowController implements GameFlowNavigator {
   /** {@inheritDoc} */
   @Override
   public void startNewGame() {
+    startGame(resolveSeed());
+  }
+
+  /** {@inheritDoc} */
+  @Override
+  public void restartGame() {
+    startGame(lastSeed != null ? lastSeed : resolveSeed());
+  }
+
+  private void startGame(long seed) {
+    lastSeed = seed;
     clearGameOverTimer();
     disposeSession();
     gameOverHandled.set(false);
 
-    currentSession = new GameSession(windowWidth, windowHeight, mapWidth, mapHeight, seed, imageManager, this);
+    currentSession = new GameSession(windowWidth, windowHeight, mapWidth, mapHeight, seed,
+        imageManager, this);
     window.setScene(SceneId.GAME, currentSession.getView());
     window.showScene(SceneId.GAME);
     currentSession.getView().requestFocusInWindow();
     attachSessionSubscriptions(currentSession);
     updateCameraToWindow();
     currentSession.start(window::repaint);
+  }
+
+  /**
+   * 今回のゲームで使うシードを決める。指定があればそれを、なければランダムな値を返す。
+   */
+  private long resolveSeed() {
+    long seed = GameConfig.getMapSeed().orElseGet(() -> new Random().nextLong());
+    System.out.println("Map seed: " + seed);
+    return seed;
   }
 
   /** {@inheritDoc} */

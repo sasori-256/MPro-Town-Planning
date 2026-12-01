@@ -77,7 +77,7 @@ public class EndPanel extends JPanel {
     // JButton restartButton = new JButton("もう一度");
     ImageStorage restartButtonImage = imageManager.getImageStorage("restart_button");
     CustomButton restartButton = new CustomButton("もう一度", restartButtonImage, 0, 0, 210, 57);
-    restartButton.addActionListener(e -> navigator.startNewGame());
+    restartButton.addActionListener(e -> navigator.restartGame());
 
     row.add(titleButton);
     row.add(Box.createHorizontalStrut(12));

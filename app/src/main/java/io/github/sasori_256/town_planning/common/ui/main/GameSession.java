@@ -52,7 +52,7 @@ public class GameSession {
       long seed,
       ImageManager imageManager,
       GameFlowNavigator navigator) {
-    this.gameModel = new GameModel(mapWidth, mapHeight, seed);
+    this.gameModel = GameModel.create(mapWidth, mapHeight, seed);
     this.gameMap = gameModel.getGameMap();
     this.stateLock = gameModel.getStateLock();
     this.camera = new Camera(1, windowWidth, windowHeight, mapWidth, mapHeight);

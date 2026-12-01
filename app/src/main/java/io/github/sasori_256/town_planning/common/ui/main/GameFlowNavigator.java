@@ -10,6 +10,11 @@ public interface GameFlowNavigator {
   void startNewGame();
 
   /**
+   * 直前のゲームと同じマップでゲームをやり直す。
+   */
+  void restartGame();
+
+  /**
    * タイトル画面へ遷移する。
    */
   void goToTitle();

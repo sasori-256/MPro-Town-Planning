@@ -10,6 +10,9 @@ plugins {
     application
 }
 
+group = "io.github.sasori_256.town_planning"
+version = "0.2.0"
+
 repositories {
     // Use Maven Central for resolving dependencies.
     mavenCentral()
@@ -20,9 +23,6 @@ dependencies {
     testImplementation(libs.junit.jupiter)
 
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-
-    // This dependency is used by the application.
-    implementation(libs.guava)
 }
 
 // Apply a specific Java toolchain to ease working on different environments.
@@ -43,6 +43,7 @@ tasks.named<Test>("test") {
 }
 
 tasks.named<Jar>("jar") {
+    archiveBaseName = "Soulful-Garden"
     manifest {
         attributes["Main-Class"] = "io.github.sasori_256.town_planning.App"
     }

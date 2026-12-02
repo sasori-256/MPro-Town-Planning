@@ -26,7 +26,7 @@ jobs:
       - name: Verify tag matches version
         run: |
           v=$(./gradlew -q :app:properties | sed -n 's/^version: //p')
-          if [ "v$v" = "$GITHUB_REF_NAME" ]; then
+          if [ "v$v" != "$GITHUB_REF_NAME" ]; then
             echo "tag $GITHUB_REF_NAME != version v$v"
             exit 1
           fi

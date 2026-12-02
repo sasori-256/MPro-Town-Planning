@@ -24,7 +24,7 @@ dependencies {
 
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
-    implementation("org.jspecify:jspecify:1.0.0")
+    implementation(libs.jspecify)
 }
 
 // Apply a specific Java toolchain to ease working on different environments.
